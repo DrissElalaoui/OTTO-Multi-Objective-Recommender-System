@@ -1,18 +1,18 @@
 # OTTO — Hybrid Recommendation System
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Kaggle-Recommendation%20System-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white](https://img.shields.io/badge/Kaggle-Recommendation%20System-20BEFF?style=for-the-badge\&logo=kaggle\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Polars-Data%20Processing-CD792C?style=for-the-badge&logo=polars&logoColor=white](https://img.shields.io/badge/Polars-Data%20Processing-CD792C?style=for-the-badge\&logo=polars\&logoColor=white)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Kaggle-Recommendation%20System-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white" alt="Kaggle Badge"/>
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python Badge"/>
+  <img src="https://img.shields.io/badge/Polars-Data%20Processing-CD792C?style=for-the-badge&logo=polars&logoColor=white" alt="Polars Badge"/>
+</p>
 
-\<p align="center">
-&#x20; A hybrid recommendation system developed for the \<strong>OTTO – Multi-Objective Recommender System\</strong> Kaggle competition.
-\</p>
+<p align="center">
+  A hybrid recommendation system developed for the <strong>OTTO – Multi-Objective Recommender System</strong> Kaggle competition.
+</p>
 
-\<p align="center">
-&#x20; Combining behavioral history, item relationships, and popularity to predict users' next interactions.
-\</p>
+<p align="center">
+  Combining behavioral history, item relationships, and popularity to predict users' next interactions.
+</p>
 
 ---
 
@@ -30,31 +30,29 @@ Our solution combines three complementary recommendation strategies into a singl
 
 ```mermaid
 flowchart TD
-    A["📁 INPUT DATA<br/>train.jsonl · test.jsonl"]
-    B["⚙️ DATA PREPROCESSING<br/>Polars · JSONL · Parquet"]
+    A["INPUT DATA<br/>train.jsonl · test.jsonl"]
+    B["DATA PREPROCESSING<br/>Polars · JSONL · Parquet"]
+    C["RECOMMENDATION ENGINE"]
 
-    C["🧠 RECOMMENDATION ENGINE"]
-
-    D["◉ SESSION HISTORY"]
-    E["⛓ ITEM CO-OCCURRENCE"]
-    F["✦ ITEM POPULARITY"]
+    D["SESSION HISTORY"]
+    E["ITEM CO-OCCURRENCE"]
+    F["ITEM POPULARITY"]
 
     D1["Recent interactions<br/>Click: 1 · Cart: 3 · Order: 5"]
     E1["Same-session transitions<br/>1-step / 2-step · 24h window"]
     F1["Popular candidates<br/>Top-500 items"]
 
-    G["⚖️ HYBRID SCORE FUSION"]
-    H["↕ CANDIDATE RANKING"]
+    G["HYBRID SCORE FUSION"]
+    H["CANDIDATE RANKING"]
+    I["TOP-20 PREDICTIONS"]
 
-    I["🎯 TOP-20 PREDICTIONS"]
+    J["CLICKS"]
+    K["CARTS"]
+    L["ORDERS"]
 
-    J["◉ CLICKS"]
-    K["▣ CARTS"]
-    L["◆ ORDERS"]
-
-    M["⚡ BATCHED INFERENCE"]
-    N["📄 submission.csv"]
-    O["🏁 KAGGLE SUBMISSION"]
+    M["BATCHED INFERENCE"]
+    N["submission.csv"]
+    O["KAGGLE SUBMISSION"]
 
     A --> B --> C
     C --> D
@@ -91,19 +89,17 @@ flowchart TD
 
 ## 03. Core Recommendation Strategies
 
-### ◉ Session History
+### SESSION HISTORY
 
 Uses recent user interactions to identify relevant items.
 
 | Interaction | Weight |
-| ----------- | -----: |
-| Click       |      1 |
-| Cart        |      3 |
-| Order       |      5 |
+|---|---:|
+| Click | 1 |
+| Cart | 3 |
+| Order | 5 |
 
-Recent interactions receive higher importance in the recommendation process.
-
-### ⛓ Item Co-occurrence
+### ITEM CO-OCCURRENCE
 
 Identifies items frequently interacted with in the same session.
 
@@ -112,7 +108,7 @@ Identifies items frequently interacted with in the same session.
 - 24-hour time window.
 - Relevant neighboring items.
 
-### ✦ Item Popularity
+### ITEM POPULARITY
 
 Provides additional recommendation candidates based on item popularity.
 
@@ -131,8 +127,6 @@ The resulting candidates are scored and ranked to generate the final Top-20 reco
 
 ## 05. Performance Optimization
 
-Several techniques were used to reduce memory consumption and processing time:
-
 - **Polars:** efficient data processing.
 - **Lazy loading:** JSONL data processing.
 - **Compact data types:** lower memory usage.
@@ -142,23 +136,25 @@ Several techniques were used to reduce memory consumption and processing time:
 
 ### Development Configuration
 
-| Parameter       |            Value |
-| --------------- | ---------------: |
+| Parameter | Value |
+|---|---:|
 | Training subset | 300,000 sessions |
-| Maximum history |        30 events |
-| Inference batch |  50,000 sessions |
+| Maximum history | 30 events |
+| Inference batch | 50,000 sessions |
 
 ## 06. Results
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Reported%20Kaggle%20Score-0.487-16A34A?style=for-the-badge&logo=kaggle&logoColor=white](https://img.shields.io/badge/Reported%20Kaggle%20Score-0.487-16A34A?style=for-the-badge\&logo=kaggle\&logoColor=white)" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Reported%20Kaggle%20Score-0.487-16A34A?style=for-the-badge&logo=kaggle&logoColor=white" alt="Kaggle Score"/>
+</p>
 
 The hybrid approach combines complementary recommendation signals to generate predictions for clicks, carts, and orders.
 
 ## 07. Technology Stack
 
-\<p align="center">   \<img src="[https://skillicons.dev/icons?i=python,kaggle,git,github](https://skillicons.dev/icons?i=python,kaggle,git,github)" /> \</p>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,kaggle,git,github" alt="Technology Stack"/>
+</p>
 
 - Python
 - Polars
@@ -172,7 +168,7 @@ The hybrid approach combines complementary recommendation signals to generate pr
 
 Build an efficient hybrid recommendation system that combines user behavior, item relationships, and popularity to predict the next interactions of users.
 
-\<p align="center">
-&#x20; \<strong>OTTO — Hybrid Recommendation System\</strong>\<br/>
-&#x20; \<sub>Behavioral Signals · Item Relationships · Hybrid Ranking\</sub>
-\</p>
+<p align="center">
+  <strong>OTTO — Hybrid Recommendation System</strong><br/>
+  <sub>Behavioral Signals · Item Relationships · Hybrid Ranking</sub>
+</p>
