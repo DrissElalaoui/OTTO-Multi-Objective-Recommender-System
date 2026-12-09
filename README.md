@@ -1,133 +1,164 @@
-# 🚀 OTTO — Hybrid Recommendation System
+# OTTO — Hybrid Recommendation System
 
-A hybrid recommendation system developed for the **OTTO – Multi-Objective Recommender System** Kaggle competition.
+\<p align="center">
+&#x20; \<img src="[https://img.shields.io/badge/Kaggle-Recommendation%20System-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white](https://img.shields.io/badge/Kaggle-Recommendation%20System-20BEFF?style=for-the-badge\&logo=kaggle\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" />
+&#x20; \<img src="[https://img.shields.io/badge/Polars-Data%20Processing-CD792C?style=for-the-badge&logo=polars&logoColor=white](https://img.shields.io/badge/Polars-Data%20Processing-CD792C?style=for-the-badge\&logo=polars\&logoColor=white)" />
+\</p>
 
-The objective is to predict the next items a user is likely to interact with, using three interaction types:
+\<p align="center">
+&#x20; A hybrid recommendation system developed for the \<strong>OTTO – Multi-Objective Recommender System\</strong> Kaggle competition.
+\</p>
+
+\<p align="center">
+&#x20; Combining behavioral history, item relationships, and popularity to predict users' next interactions.
+\</p>
+
+---
+
+## 01. Project Overview
+
+The objective is to predict the next items a user is likely to interact with across three interaction types:
 
 - **Clicks**
 - **Carts**
 - **Orders**
 
-Our approach combines session history, item co-occurrence, and item popularity to generate personalized Top-20 recommendations.
+Our solution combines three complementary recommendation strategies into a single hybrid ranking pipeline.
 
----
-
-## 🏗️ System Architecture
+## 02. System Architecture
 
 ```mermaid
 flowchart TD
-    A["📂 OTTO Input Data<br/>train.jsonl / test.jsonl"] --> B["⚙️ Data Preprocessing<br/>Polars + JSONL"]
+    A["📁 INPUT DATA<br/>train.jsonl · test.jsonl"]
+    B["⚙️ DATA PREPROCESSING<br/>Polars · JSONL · Parquet"]
 
-    B --> C["🧠 Recommendation Signals"]
+    C["🧠 RECOMMENDATION ENGINE"]
 
-    C --> D["1️⃣ Session History"]
-    C --> E["2️⃣ Item Co-occurrence"]
-    C --> F["3️⃣ Item Popularity"]
+    D["◉ SESSION HISTORY"]
+    E["⛓ ITEM CO-OCCURRENCE"]
+    F["✦ ITEM POPULARITY"]
 
-    D --> D1["Recent User Interactions<br/>Click = 1 · Cart = 3 · Order = 5"]
-    E --> E1["Same-session Item Transitions<br/>1-step and 2-step Co-occurrence<br/>24-hour Window"]
-    F --> F1["Most Popular Items<br/>Top-500 Candidates"]
+    D1["Recent interactions<br/>Click: 1 · Cart: 3 · Order: 5"]
+    E1["Same-session transitions<br/>1-step / 2-step · 24h window"]
+    F1["Popular candidates<br/>Top-500 items"]
 
-    D1 --> G["🔀 Hybrid Score Fusion"]
-    E1 --> G
-    F1 --> G
+    G["⚖️ HYBRID SCORE FUSION"]
+    H["↕ CANDIDATE RANKING"]
 
-    G --> H["📊 Candidate Scoring & Ranking"]
+    I["🎯 TOP-20 PREDICTIONS"]
 
-    H --> I["🎯 Top-20 Recommendations"]
+    J["◉ CLICKS"]
+    K["▣ CARTS"]
+    L["◆ ORDERS"]
 
-    I --> J["🖱️ Click Predictions"]
-    I --> K["🛒 Cart Predictions"]
-    I --> L["📦 Order Predictions"]
+    M["⚡ BATCHED INFERENCE"]
+    N["📄 submission.csv"]
+    O["🏁 KAGGLE SUBMISSION"]
 
-    J --> M["⚡ Batched Inference"]
+    A --> B --> C
+    C --> D
+    C --> E
+    C --> F
+
+    D --> D1 --> G
+    E --> E1 --> G
+    F --> F1 --> G
+
+    G --> H --> I
+    I --> J
+    I --> K
+    I --> L
+
+    J --> M
     K --> M
     L --> M
 
-    M --> N["📄 submission.csv"]
-    N --> O["🏁 Kaggle Submission"]
+    M --> N --> O
+
+    classDef input fill:#172554,stroke:#3B82F6,color:#FFFFFF,stroke-width:2px
+    classDef process fill:#312E81,stroke:#818CF8,color:#FFFFFF,stroke-width:2px
+    classDef signal fill:#134E4A,stroke:#2DD4BF,color:#FFFFFF,stroke-width:2px
+    classDef fusion fill:#713F12,stroke:#FBBF24,color:#FFFFFF,stroke-width:2px
+    classDef output fill:#14532D,stroke:#4ADE80,color:#FFFFFF,stroke-width:2px
+
+    class A,N,O input
+    class B,C,H,M process
+    class D,E,F,D1,E1,F1 signal
+    class G fusion
+    class I,J,K,L output
 ```
 
----
+## 03. Core Recommendation Strategies
 
-## 🔍 Main Components
+### ◉ Session History
 
-### 1. Data Preprocessing
-- Load JSONL files.
-- Process session events using Polars.
-- Keep recent interactions.
-- Use compact data types to reduce memory consumption.
-- Cache intermediate results in Parquet format.
-
-### 2. Session History
-Uses the user's recent interactions to generate recommendations.
-
-Interaction weights:
+Uses recent user interactions to identify relevant items.
 
 | Interaction | Weight |
-|---|---:|
-| Click | 1 |
-| Cart | 3 |
-| Order | 5 |
+| ----------- | -----: |
+| Click       |      1 |
+| Cart        |      3 |
+| Order       |      5 |
 
-### 3. Item Co-occurrence
+Recent interactions receive higher importance in the recommendation process.
+
+### ⛓ Item Co-occurrence
+
 Identifies items frequently interacted with in the same session.
 
-- Uses nearby item transitions.
-- Considers 1-step and 2-step offsets.
-- Applies a 24-hour time window.
-- Retrieves relevant neighboring items.
+- Same-session item transitions.
+- 1-step and 2-step offsets.
+- 24-hour time window.
+- Relevant neighboring items.
 
-### 4. Item Popularity
-Uses the most popular items as additional recommendation candidates.
+### ✦ Item Popularity
 
-- Computes popularity for each interaction type.
-- Selects the Top-500 popular candidates.
+Provides additional recommendation candidates based on item popularity.
 
-### 5. Hybrid Score Fusion
-Combines the three recommendation signals:
+- Separate popularity signals for each interaction type.
+- Top-500 popular candidates.
 
-- Session History
-- Item Co-occurrence
-- Item Popularity
+## 04. Hybrid Ranking
 
-The candidates are scored and ranked to produce the final recommendations.
+The three recommendation strategies are combined:
 
-### 6. Inference
-- Processes test sessions in batches.
-- Generates separate predictions for clicks, carts, and orders.
-- Selects the Top-20 items for each task.
-- Exports the final `submission.csv` file.
+1. Session History
+2. Item Co-occurrence
+3. Item Popularity
 
----
+The resulting candidates are scored and ranked to generate the final Top-20 recommendations for each interaction type.
 
-## ⚡ Performance & Optimization
+## 05. Performance Optimization
 
-To manage memory and processing time, we applied several optimizations:
+Several techniques were used to reduce memory consumption and processing time:
 
-- Polars for efficient data processing.
-- Lazy loading of JSONL data.
-- Compact data types.
-- Parquet caching.
-- Recent-event filtering.
-- Batched inference.
+- **Polars:** efficient data processing.
+- **Lazy loading:** JSONL data processing.
+- **Compact data types:** lower memory usage.
+- **Parquet caching:** reuse intermediate results.
+- **History filtering:** maximum 30 recent events per session.
+- **Batched inference:** process test sessions in batches of 50,000.
 
-Development configuration:
-- Training subset: 300,000 sessions.
-- Maximum history: 30 recent events per session.
-- Batch-based prediction.
+### Development Configuration
 
----
+| Parameter       |            Value |
+| --------------- | ---------------: |
+| Training subset | 300,000 sessions |
+| Maximum history |        30 events |
+| Inference batch |  50,000 sessions |
 
-## 📈 Results
+## 06. Results
 
-**Reported Kaggle score: 0.487**
+\<p align="center">
+&#x20; \<img src="[https://img.shields.io/badge/Reported%20Kaggle%20Score-0.487-16A34A?style=for-the-badge&logo=kaggle&logoColor=white](https://img.shields.io/badge/Reported%20Kaggle%20Score-0.487-16A34A?style=for-the-badge\&logo=kaggle\&logoColor=white)" />
+\</p>
 
-The system combines multiple recommendation strategies to improve the relevance of predictions across clicks, carts, and orders.
+The hybrid approach combines complementary recommendation signals to generate predictions for clicks, carts, and orders.
 
----
+## 07. Technology Stack
 
-## 🛠️ Technologies
+\<p align="center">   \<img src="[https://skillicons.dev/icons?i=python,kaggle,git,github](https://skillicons.dev/icons?i=python,kaggle,git,github)" /> \</p>
 
 - Python
 - Polars
@@ -137,6 +168,11 @@ The system combines multiple recommendation strategies to improve the relevance 
 
 ---
 
-## 👨‍💻 Project Objective
+## Project Objective
 
-The main objective is to build an efficient hybrid recommendation system that combines behavioral signals, item relationships, and popularity to predict users' next interactions.
+Build an efficient hybrid recommendation system that combines user behavior, item relationships, and popularity to predict the next interactions of users.
+
+\<p align="center">
+&#x20; \<strong>OTTO — Hybrid Recommendation System\</strong>\<br/>
+&#x20; \<sub>Behavioral Signals · Item Relationships · Hybrid Ranking\</sub>
+\</p>
